@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Convite - Chácara</title>
+  <style>
+    :root{--bg:#f3f6fb;--paper:#fffdf6;--accent:#3a8dff;--text:#253242}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--bg),#eef3ff);font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    .card{width:360px;padding:28px;border-radius:16px;box-shadow:0 10px 30px rgba(28,45,80,0.12);background:linear-gradient(180deg,#fff, #fbfdff)}
+    h1{font-size:20px;margin:0 0 12px;color:var(--text)}
+    p{margin:0 0 12px;color:#4a5a6a;font-size:14px}
+    .center{display:flex;align-items:center;flex-direction:column;gap:14px}
+
+    /* Envelope */
+    .scene{position:relative;width:260px;height:200px}
+    .envelope{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:220px;height:140px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f5f9ff);box-shadow:0 8px 20px rgba(28,45,80,0.12);overflow:visible}
+    .flap{position:absolute;left:0;right:0;top:0;height:0;border-left:110px solid transparent;border-right:110px solid transparent;border-bottom:70px solid var(--accent);border-bottom-color:var(--accent);border-radius:6px;transform-origin:50% 0%;transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .body{position:absolute;left:0;right:0;bottom:0;top:42px;border-radius:0 0 10px 10px;padding:18px;display:flex;align-items:flex-start;justify-content:center}
+
+    /* Paper */
+    .paper{width:180px;height:120px;background:var(--paper);border-radius:6px;box-shadow:0 6px 18px rgba(28,45,80,0.08);transform:translateY(70px);transition:transform .6s cubic-bezier(.2,.9,.3,1);padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+    .paper.show{transform:translateY(0)}
+
+    .surprise{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffd86b,#ff9ab0);font-weight:700;color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(255,154,176,0.25);cursor:pointer}
+
+    .msg{font-size:14px;color:var(--text);line-height:1.35}
+    .small{font-size:13px;color:#5b6c80}
+
+    .cta{display:flex;gap:8px;margin-top:12px}
+    button{padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:600}
+    .ghost{background:transparent;border:1px solid #d7e4ff;color:var(--accent)}
+
+    /* Opened state */
+    .open .flap{transform:rotateX(180deg) translateY(-6px)}
+    .open .paper{transform:translateY(-8px)}
+
+    footer{font-size:12px;color:#8a98a9;margin-top:12px;text-align:center}
+
+    @media (max-width:420px){.card{width:92vw;padding:18px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <h1>Você está convidado(a)! 🎉</h1>
+        <p class="small">Clique no envelope abaixo para abrir o convite.</p>
+      </div>
+      <div style="text-align:right;color:#7d8ea5;font-size:13px">Chácara • Dia especial</div>
+    </div>
+
+    <div class="center">
+      <div class="scene" id="scene">
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Abrir convite">
+          <div class="flap" id="flap"></div>
+          <div class="body">
+            <div class="paper" id="paper">
+              <div class="surprise" id="surprise" title="Surpresa">!</div>
+              <div class="msg" id="msg" style="display:none">
+                <strong>Olá!</strong><br>
+                Você está convidado(a) para um dia na chácara — vai ter sol, risadas e momentos especiais. <br><br>
+                <em>Traga roupa de banho</em> (não é obrigatório apresentar presente; a sua presença já é o melhor presente).<br><br>
+                Vai ser divertido e muito legal — conto com você!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div class="cta">
+          <button id="abrir">Abrir convite</button>
+          <button class="ghost" id="copiar">Copiar mensagem</button>
+        </div>
+        <footer>Data e horário: (insira aqui) · Local: Chácara (insira o endereço)</footer>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const flap = document.getElementById('flap');
+    const paper = document.getElementById('paper');
+    const surprise = document.getElementById('surprise');
+    const msg = document.getElementById('msg');
+    const abrirBtn = document.getElementById('abrir');
+    const copiarBtn = document.getElementById('copiar');
+
+    function openEnvelope(){
+      envelope.classList.toggle('open');
+      const isOpen = envelope.classList.contains('open');
+      if(isOpen){
+        setTimeout(()=>{ msg.style.display='block'; }, 300);
+      } else {
+        msg.style.display='none';
+      }
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    abrirBtn.addEventListener('click', openEnvelope);
+    envelope.addEventListener('keydown',(e)=>{ if(e.key==='Enter' || e.key===' ') openEnvelope(); });
+
+    surprise.addEventListener('click',(e)=>{
+      surprise.animate([
+        {transform:'scale(1)'},
+        {transform:'scale(1.18)'},
+        {transform:'scale(1)'}
+      ],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'});
+      if(msg.style.display==='none'){
+        envelope.classList.add('open');
+        setTimeout(()=>{ msg.style.display='block'; }, 300);
+      }
+    });
+
+    copiarBtn.addEventListener('click',async()=>{
+      const text = `Olá!\n\nVocê está convidado(a) para um dia na chácara — vai ter sol, risadas e momentos especiais.\n\nTraga roupa de banho (não é obrigatório levar presente; a sua presença já é o melhor presente).\n\nVai ser divertido e muito legal — conto com você!\n\nData e local: (insira aqui)`;
+      try{
+        await navigator.clipboard.writeText(text);
+        copiarBtn.textContent='Copiado!';
+        setTimeout(()=>copiarBtn.textContent='Copiar mensagem',1400);
+      }catch(err){
+        alert('Não foi possível copiar automaticamente. Selecione e copie manualmente.');
+      }
+    });
+
+    envelope.addEventListener('focus',()=>{ envelope.style.outline='3px solid rgba(58,141,255,0.18)'; });
+    envelope.addEventListener('blur',()=>{ envelope.style.outline='none'; });
+  </script>
+</body>
+</html>
